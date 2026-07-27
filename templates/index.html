@@ -1,0 +1,113 @@
+{% extends "base.html" %}
+
+{% block title %}
+Todo List
+{% endblock %}
+
+{% block content %}
+
+<h1 class="mb-4">📝 Todo List</h1>
+
+<p class="text-muted mb-4">
+    {{ total_tasks }} tarefas -
+    {{ completed_tasks }} concluídas
+</p>
+
+<div class="btn-group mb-4" role="group">
+
+    <a
+        href="{{ url_for('home', filter='all') }}"
+        class="btn btn-outline-secondary
+        {% if filter_name == 'all' %}active{% endif %}">
+        Todas
+    </a>
+
+    <a
+        href="{{ url_for('home', filter='active') }}"
+        class="btn btn-outline-secondary
+        {% if filter_name == 'active' %}active{% endif %}">
+        Ativas
+    </a>
+
+    <a
+        href="{{ url_for('home', filter='completed') }}"
+        class="btn btn-outline-secondary
+        {% if filter_name == 'completed' %}active{% endif %}">
+        Concluídas
+    </a>
+
+</div>
+
+<form method="POST" class="d-flex mb-4">
+
+    <input
+        class="form-control me-2"
+        type="text"
+        name="title"
+        placeholder="Nova tarefa"
+        required>
+
+    <button class="btn btn-primary">
+        Adicionar
+    </button>
+
+</form>
+
+    {% for task in tasks %}
+
+<div class="card mb-2">
+
+    <div class="card-body d-flex justify-content-between align-items-center">
+
+        <div class="d-flex align-items-center">
+
+            <form
+                method="POST"
+                action="{{ url_for('complete_task', task_id=task.id) }}"
+                class="me-4">
+
+                <button
+                    type="submit"
+                    class="btn btn-link p-0 text-decoration-none">
+
+                    {% if task.completed %}
+                        ✅
+                    {% else %}
+                        ⬜
+                    {% endif %}
+
+                </button>
+            </form>
+
+            {% if task.completed %}
+                <span class="text-decoration-line-through text-muted">
+                    {{ task.title }}
+                </span>
+            {% else %}
+                <span>
+                    {{ task.title }}
+                </span>
+            {% endif %}
+
+        </div>
+
+        <form
+            method="POST"
+            action="{{ url_for('delete_task', task_id=task.id) }}">
+
+            <button
+                type="submit"
+                class="btn btn-danger btn-sm">
+
+                🗑️
+
+            </button>
+        </form>
+
+    </div>
+
+</div>
+
+{% endfor %}
+
+{% endblock %}
